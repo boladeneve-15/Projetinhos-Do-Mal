@@ -4,8 +4,101 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Versão Mobile</title>
-    <link rel="stylesheet" href="danilo.css" />
-    <script src="danilo.js"></script>
+   <style>
+
+     body {
+        margin: 0;                
+        display: flex;
+        align-items: center;      
+        justify-content: center;    
+        height: 100vh;            
+        background-color: #ffffff;
+        overflow: hidden; 
+    }
+
+    #danilson {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        width: 100%;
+        max-width: 500px; 
+        padding: 20px;
+        box-sizing: border-box;
+    }
+    #gatilho-giro {
+        display: none;
+    }
+    #gatilho-giro:checked ~ #danilson .calse {
+        animation: rodar 0.5s ease-in-out forwards;
+    }
+    
+    .calse { 
+        mix-blend-mode: multiply;
+        filter: brightness(1.1) contrast(1.1);
+        transition: all 0.5s;
+        animation: surgir 2.5s forwards ease-out;
+        cursor: pointer;
+        max-width: 100%; 
+        height: auto;   
+        -webkit-tap-highlight-color: transparent; 
+        animation: pausa 2s infinite;
+        width: 40%;
+    
+    }
+    
+@keyframes pausa{
+    0% { transform: scale(1); pointer-events: none;}
+    20% { transform: scale(1.2);}
+    40% { transform: scale(1);}
+    100%{ transform: scale(1); pointer-events: auto; }
+
+}
+
+    .calse.rodando {
+        animation: rodar 0.5s ease-in-out forwards;
+    pointer-events: none;
+       
+    }
+@keyframes rodar{ 
+    from{ transform: rotate(0deg);}
+
+    to{ transform: rotate(360deg); 
+  }
+}
+
+ 
+    .apagar {
+        opacity: 0 !important;
+        pointer-events: none;
+        transform: scale(0.9) !important;
+    }
+.bolinhas {
+    flex-direction: row;
+   display: flex;
+    width: 35px;         
+    height: 30px;
+    background: linear-gradient(135deg, #06b60f, #033806);
+    border-radius: 100%;
+    box-shadow: 0 0 15px #06b60f, 0 0 30px rgba(6, 182, 15, 0.6);
+}
+.paidasbola{
+    flex-direction: row;
+   display: flex;
+    gap: 25px;
+}
+ 
+.bolinhaspretas {
+    flex-direction: row;
+   display: flex;
+    width: 35px;         
+    height: 30px;
+    background: linear-gradient(135deg, #5e5e5e, #000000);
+    border-radius: 100%;
+    box-shadow: 0 0 15px #5a5a5a, 0 0 30px rgba(46, 46, 46, 0.6);
+}
+
+   </style>
   </head>
   <body>
         <div id="danilson">
@@ -17,8 +110,6 @@
           class="calse"
           src="raro.webp"
           alt="Imagem Inicial"
-
-          
         />
       </label>
       <div class="paidasbola">
@@ -29,5 +120,74 @@
       </div>
     </div>
   </body>
-  
+  <script>
+    let contador = 1;
+
+    // 1. Ordem linear das raridades
+    const raridades = [
+        "super raro.webp",          // Nível 0
+        "Epic_Chaos_Drop.webp",      // Nível 1
+        "Mythic_Chaos_Drop.webp",    // Nível 2
+        "Legendary_Chaos_Drop.webp", // Nível 3
+        "Ultra_Chaos_Drop.webp"      // Nível 4
+    ];
+
+    let nivelAtual = 0;
+
+    // Mapeamento das bolinhas
+    const bolinhas = {
+        1: bolinhapreta4,
+        2: bolinhapreta3,
+        3: bolinhapreta2,
+        4: bolinhapreta1
+    };
+
+    function star() {
+        // 2. Sistema de probabilidade para upgrade (sem regredir)
+        if (Math.random() < 0.35 && nivelAtual < raridades.length - 1) {
+            nivelAtual++;
+            console.log("Upgrade! Subiu de nível.");
+        } else {
+            console.log("Não subiu de nível, mas manteve o atual.");
+        }
+
+        // 3. Atualiza a imagem com base no nível conquistado
+        document.getElementById('imagem-dinamica').src = raridades[nivelAtual];
+
+        // 4. Muda a cor da bolinha correspondente ao clique atual
+        if (bolinhas[contador]) {
+            bolinhas[contador].className = "bolinhaspretas";
+        }
+
+        console.log(`Clique: ${contador} | Raridade atual: ${raridades[nivelAtual]}`);
+
+        // 5. Verifica se este foi o 4º e último clique
+        if (contador === 4) {
+            // Executa após um leve delay para dar tempo de ver a última bolinha mudar
+            setTimeout(() => {
+                alert(`🎉 Parabéns! A Lotebox abriu e você ganhou o item: ${raridades[nivelAtual].replace('.webp', '')}`);
+                
+                // Reseta o jogo de volta para o início
+                resetarJogo();
+            }, 300);
+            return; 
+        }
+
+        // Avança o contador de cliques
+        contador++;
+    }
+
+    // Função auxiliar para resetar o estado visual e interno do jogo
+    function resetarJogo() {
+        contador = 1;
+        nivelAtual = 0;
+        document.getElementById('imagem-dinamica').src = "raro.webp";
+        
+        // Devolve a classe verde original para todas as bolinhas
+        bolinhapreta1.className = "bolinhas";
+        bolinhapreta2.className = "bolinhas";
+        bolinhapreta3.className = "bolinhas";
+        bolinhapreta4.className = "bolinhas";
+    }
+  </script>
 </html>
