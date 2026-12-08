@@ -2,192 +2,196 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Versão Mobile</title>
-   <style>
-
-     body {
-        margin: 0;                
-        display: flex;
-        align-items: center;      
-        justify-content: center;    
-        height: 100vh;            
-        background-color: #ffffff;
-        overflow: hidden; 
-    }
-
-    #danilson {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-direction: column;
-        width: 100%;
-        max-width: 500px; 
-        padding: 20px;
-        box-sizing: border-box;
-    }
-    #gatilho-giro {
-        display: none;
-    }
-    #gatilho-giro:checked ~ #danilson .calse {
-        animation: rodar 0.5s ease-in-out forwards;
-    }
-    
-    .calse { 
-        mix-blend-mode: multiply;
-        filter: brightness(1.1) contrast(1.1);
-        transition: all 0.5s;
-        animation: surgir 2.5s forwards ease-out;
-        cursor: pointer;
-        max-width: 100%; 
-        height: auto;   
-        -webkit-tap-highlight-color: transparent; 
-        animation: pausa 2s infinite;
-        width: 40%;
-    
-    }
-    
-@keyframes pausa{
-    0% { transform: scale(1); pointer-events: none;}
-    20% { transform: scale(1.2);}
-    40% { transform: scale(1);}
-    100%{ transform: scale(1); pointer-events: auto; }
-
-}
-
-    .calse.rodando {
-        animation: rodar 0.5s ease-in-out forwards;
-    pointer-events: none;
-       
-    }
-@keyframes rodar{ 
-    from{ transform: rotate(0deg);}
-
-    to{ transform: rotate(360deg); 
-  }
-}
-
- 
-    .apagar {
-        opacity: 0 !important;
-        pointer-events: none;
-        transform: scale(0.9) !important;
-    }
-.bolinhas {
-    flex-direction: row;
-   display: flex;
-    width: 35px;         
-    height: 30px;
-    background: linear-gradient(135deg, #06b60f, #033806);
-    border-radius: 100%;
-    box-shadow: 0 0 15px #06b60f, 0 0 30px rgba(6, 182, 15, 0.6);
-}
-.paidasbola{
-    flex-direction: row;
-   display: flex;
-    gap: 25px;
-}
- 
-.bolinhaspretas {
-    flex-direction: row;
-   display: flex;
-    width: 35px;         
-    height: 30px;
-    background: linear-gradient(135deg, #5e5e5e, #000000);
-    border-radius: 100%;
-    box-shadow: 0 0 15px #5a5a5a, 0 0 30px rgba(46, 46, 46, 0.6);
-}
-
-   </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Lootbox do Danilo — Chaos Drop Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="danilo.css" />
   </head>
   <body>
-        <div id="danilson">
-          <input type="checkbox" id="gatilho-giro" />
-          <label for="gatilho-giro" id="danilson">
-        <img
-          id="imagem-dinamica"
-          onclick="star()"
-          class="calse"
-          src="raro.webp"
-          alt="Imagem Inicial"
-        />
-      </label>
-      <div class="paidasbola">
-              <div class="bolinhas" id="bolinhapreta1"></div>
-              <div class="bolinhas" id="bolinhapreta2"></div>
-              <div class="bolinhas" id="bolinhapreta3"></div>
-              <div class="bolinhas" id="bolinhapreta4"></div>
+    <!-- Arena Brawl Stars Dinâmica -->
+    <div id="arena-bg" class="arena-bg">
+      <div class="sunburst"></div>
+      <div class="arena-glow"></div>
+    </div>
+    <canvas id="particles-canvas"></canvas>
+    <div id="screen-flash" class="screen-flash"></div>
+
+    <!-- Interface Principal -->
+    <div class="app-shell">
+      <header>
+        <div class="top-hud">
+          <div class="brand-pill">
+            <span>🎁</span>
+            <span class="brand-title">Lootbox do Danilo</span>
+          </div>
+          <div class="hud-stats">
+            <div class="stat-chip coins" title="Danilocoins">🪙 <span id="hud-coins">100</span></div>
+            <div class="stat-chip" title="Coleção">📖 <span id="hud-dex">0/21</span></div>
+            <button id="btn-sound" class="icon-btn" onclick="toggleSom()" title="Ligar/Desligar Som">🔊</button>
+            <button class="icon-btn" onclick="abrirInfo()" title="Chances e Regras">?</button>
+          </div>
+        </div>
+
+        <div class="status-strip">
+          <span id="active-box-label">Chaos Drop Normal</span>
+          <div class="pity-bar-wrap">
+            <span id="pity-label">Garantia 0/10</span>
+            <div class="pity-track"><div id="pity-fill" class="pity-fill"></div></div>
+          </div>
+          <span>📦 <span id="hud-opens">0</span></span>
+        </div>
+      </header>
+
+      <!-- Palco Central (preservando IDs e classes do repo original!) -->
+      <main id="danilson">
+        <div id="rarity-banner" class="rarity-banner">Raro</div>
+
+        <div class="drop-stage" onclick="star()">
+          <div class="drop-ring"></div>
+          <div id="drop-shockwave" class="drop-shockwave"></div>
+          <div id="floating-feedback" class="floating-feedback">UPGRADE! ↑</div>
+          <img
+            id="imagem-dinamica"
+            class="calse"
+            src="raro.webp"
+            alt="Chaos Drop do Danilo"
+          />
+        </div>
+
+        <div id="tap-hint" class="tap-hint">Toque no Chaos Drop (4 tentativas)</div>
+
+        <div class="paidasbola" aria-label="Tentativas restantes">
+          <div class="bolinhas" id="bolinhapreta1"></div>
+          <div class="bolinhas" id="bolinhapreta2"></div>
+          <div class="bolinhas" id="bolinhapreta3"></div>
+          <div class="bolinhas" id="bolinhapreta4"></div>
+        </div>
+
+        <div id="tier-ladder" class="tier-ladder"></div>
+      </main>
+
+      <!-- Barra Inferior -->
+      <nav class="bottom-bar">
+        <button class="nav-btn primary" onclick="abrirCincoX()">
+          <span class="emoji">⚡</span>
+          <span>Abrir 5x</span>
+        </button>
+        <button class="nav-btn" onclick="abrirDanilodex()">
+          <span class="emoji">📖</span>
+          <span>Danilodex</span>
+        </button>
+        <button class="nav-btn" onclick="abrirLoja()">
+          <span class="emoji">🔥</span>
+          <span>Caixas VIP</span>
+        </button>
+        <button class="nav-btn" onclick="abrirInfo()">
+          <span class="emoji">🎲</span>
+          <span>Chances</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Modal: Revelação da Carta 3D do Danilo -->
+    <div id="modal-reveal" class="modal-overlay" onclick="if(event.target===this) fecharModalRevelacao()">
+      <div class="reveal-wrapper">
+        <div id="reveal-status-pill" class="reveal-status-pill">✨ NOVO DANILO!</div>
+        <div id="reveal-card" class="danilo-card">
+          <div class="card-header">
+            <span id="card-rarity-tag" class="card-rarity-tag">Raro</span>
+            <span id="card-power" class="card-power">⚡ 120</span>
+          </div>
+          <div class="card-photo-box">
+            <img id="card-photo" class="card-photo" src="" alt="Danilo Sorteado" />
+            <button id="fit-toggle-btn" class="fit-toggle-btn" onclick="toggleFitPhoto()">Ver inteira</button>
+          </div>
+          <div class="card-body">
+            <h2 id="card-name" class="card-name">Danilo Vagabundo</h2>
+            <span id="card-class" class="card-class">Folgado</span>
+            <p id="card-quote" class="card-quote"></p>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button id="btn-reveal-continue" class="btn-big gold" onclick="fecharModalRevelacao()">Abrir Outra Caixa!</button>
+        </div>
       </div>
     </div>
+
+    <!-- Modal: Danilodex (Coleção + Editor de Cartas) -->
+    <div id="modal-dex" class="modal-overlay" onclick="if(event.target===this) fecharModais()">
+      <div class="panel">
+        <div class="panel-header">
+          <h3 id="dex-title" class="panel-title">📖 Danilodex</h3>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button id="btn-toggle-editor" class="small-btn" onclick="toggleEditorDex()">✏️ Editar Nomes</button>
+            <button class="icon-btn" onclick="fecharModais()">✕</button>
+          </div>
+        </div>
+        <div class="panel-content">
+          <div id="dex-filters" class="dex-toolbar"></div>
+          <div id="dex-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Loja de Caixas VIP (Usa Demonic_Drop e Nova_Drop!) -->
+    <div id="modal-shop" class="modal-overlay" onclick="if(event.target===this) fecharModais()">
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">🔥 Loja de Chaos Drops VIP</h3>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <span id="shop-coins-label" style="font-weight:800;color:#fde047;font-size:0.9rem;"></span>
+            <button class="icon-btn" onclick="fecharModais()">✕</button>
+          </div>
+        </div>
+        <div class="panel-content">
+          <p style="margin:0 0 12px;font-size:0.84rem;color:#cbd5e1;">
+            Ganhe <b>Danilocoins</b> abrindo caixas e tirando Danilos repetidos para invocar drops especiais do repositório!
+          </p>
+          <div id="shop-grid" class="shop-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Resultado Abrir 5x -->
+    <div id="modal-multi" class="modal-overlay" onclick="if(event.target===this) fecharModais()">
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">⚡ Resultado — 5x Chaos Drops</h3>
+          <button class="icon-btn" onclick="fecharModais()">✕</button>
+        </div>
+        <div class="panel-content">
+          <p id="multi-summary" style="margin:0 0 12px;font-weight:800;color:#fde047;"></p>
+          <div id="multi-grid" class="multi-grid"></div>
+          <button class="btn-big gold" style="width:100%;" onclick="fecharModais()">Continuar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Chances & Regras -->
+    <div id="modal-info" class="modal-overlay" onclick="if(event.target===this) fecharModais()">
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">🎲 Raridades & Regras</h3>
+          <button class="icon-btn" onclick="fecharModais()">✕</button>
+        </div>
+        <div class="panel-content">
+          <p style="margin:0 0 12px;font-size:0.85rem;color:#cbd5e1;line-height:1.45;">
+            Igual aos <b>Chaos Drops</b> do Brawl Stars, você tem <b>4 toques</b> (bolinhas verdes). A cada toque a caixa pode manter a raridade, dar <b>Upgrade (+1)</b> ou <b>Mega Upgrade (+2)</b> sem nunca regredir! No 4º toque ela explode e revela um dos <b>21 Danilos</b> — com chance secreta de virar <b>Demoníaco</b> ou <b>Nova Ômega</b>.
+          </p>
+          <div id="odds-list" class="odds-list"></div>
+          <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span style="font-size:0.75rem;color:#94a3b8;">Dica: no PC você pode apertar <b>Espaço</b> ou <b>Enter</b>!</span>
+            <button class="small-btn danger" onclick="resetarSaveTotal()">🗑️ Zerar Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="danilos-data.js"></script>
+    <script src="danilo.js"></script>
   </body>
-  <script>
-    let contador = 1;
-
-    // 1. Ordem linear das raridades
-    const raridades = [
-        "super raro.webp",          // Nível 0
-        "Epic_Chaos_Drop.webp",      // Nível 1
-        "Mythic_Chaos_Drop.webp",    // Nível 2
-        "Legendary_Chaos_Drop.webp", // Nível 3
-        "Ultra_Chaos_Drop.webp"      // Nível 4
-    ];
-
-    let nivelAtual = 0;
-
-    // Mapeamento das bolinhas
-    const bolinhas = {
-        1: bolinhapreta4,
-        2: bolinhapreta3,
-        3: bolinhapreta2,
-        4: bolinhapreta1
-    };
-
-    function star() {
-        // 2. Sistema de probabilidade para upgrade (sem regredir)
-        if (Math.random() < 0.35 && nivelAtual < raridades.length - 1) {
-            nivelAtual++;
-            console.log("Upgrade! Subiu de nível.");
-        } else {
-            console.log("Não subiu de nível, mas manteve o atual.");
-        }
-
-        // 3. Atualiza a imagem com base no nível conquistado
-        document.getElementById('imagem-dinamica').src = raridades[nivelAtual];
-
-        // 4. Muda a cor da bolinha correspondente ao clique atual
-        if (bolinhas[contador]) {
-            bolinhas[contador].className = "bolinhaspretas";
-        }
-
-        console.log(`Clique: ${contador} | Raridade atual: ${raridades[nivelAtual]}`);
-
-        // 5. Verifica se este foi o 4º e último clique
-        if (contador === 4) {
-            // Executa após um leve delay para dar tempo de ver a última bolinha mudar
-            setTimeout(() => {
-                alert(`🎉 Parabéns! A Lotebox abriu e você ganhou o item: ${raridades[nivelAtual].replace('.webp', '')}`);
-                
-                // Reseta o jogo de volta para o início
-                resetarJogo();
-            }, 300);
-            return; 
-        }
-
-        // Avança o contador de cliques
-        contador++;
-    }
-
-    // Função auxiliar para resetar o estado visual e interno do jogo
-    function resetarJogo() {
-        contador = 1;
-        nivelAtual = 0;
-        document.getElementById('imagem-dinamica').src = "raro.webp";
-        
-        // Devolve a classe verde original para todas as bolinhas
-        bolinhapreta1.className = "bolinhas";
-        bolinhapreta2.className = "bolinhas";
-        bolinhapreta3.className = "bolinhas";
-        bolinhapreta4.className = "bolinhas";
-    }
-  </script>
 </html>
